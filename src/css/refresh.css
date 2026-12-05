@@ -1,0 +1,128 @@
+/* ===== v5: frischer Look – klare Flächen, kräftige Leitfarbe, Verlauf als Akzent, Karten mit weichen Schatten =====
+   Steht als letzte Datei, damit diese Regeln die älteren (senior.css steht vor Leaflet und verliert sonst) sicher überschreiben.
+   Schriftgrößen, Zielgrößen (≥ 44 px) und Kontraste der Stufe „ab 50“ bleiben unverändert. */
+
+body { background: var(--paper); -webkit-font-smoothing: antialiased; }
+
+/* Überschriften: moderne Grotesk statt Zeitungs-Serif */
+h1, .dtitle, .dswitch, .proposal h2, .proposal h3, .wiz h2, .pop-name, .about h3, .issue h3, .school h3, .orte-sum,
+.fam-t, .fam-h, .kz-card h5, .cards3 h4, .vienna h4, .steps h4, .report h3, .timeline b, .where b, .stat b, .fact b,
+details.meas summary, .mine-h, .kz h4, table.zt th { font-family: var(--font-display); letter-spacing: -.01em; }
+.dswitch, .dtitle, h1 { font-weight: 800; }
+.eyebrow, .group-label, .kz h4, .pick-fam h4, .pop .meas-list b, .tabs button { font-family: var(--font-body); }
+
+/* Seitenleiste */
+.panel { background: var(--panel); border-right: 0; box-shadow: var(--shadow-md); position: relative; z-index: 2; }
+.panel-head { border-bottom: 1px solid var(--line); position: relative; }
+.panel-head::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: var(--grad); }
+.eyebrow { color: var(--accent); letter-spacing: .08em; }
+.draft-pill { background: color-mix(in srgb, var(--c-spielplatz) 14%, var(--panel)); border-color: var(--c-spielplatz); font-weight: 700; }
+.dswitch { background-color: transparent; border: 2px solid transparent; border-radius: 12px; padding-left: 8px; margin-left: -10px; }
+.dswitch:hover { border-color: var(--line); background-color: var(--paper); }
+.tool-btn { background: var(--paper); border: 0; color: var(--ink-2); }
+.tool-btn:hover, .tool-btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+
+/* Reiter: Leiste mit Verlaufsstrich unter dem aktiven Reiter */
+.tabs { border-bottom: 0; }
+.tabs button { position: relative; border-bottom-color: transparent !important; border-radius: 12px 12px 0 0; }
+.tabs button::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: -1px; height: 4px; border-radius: 4px 4px 0 0; background: var(--grad); transform: scaleX(0); }
+.tabs button[aria-selected="true"] { color: var(--accent); }
+.tabs button[aria-selected="true"]::after { transform: scaleX(1); }
+.tabs button:hover { color: var(--accent); background: color-mix(in srgb, var(--accent-soft) 60%, transparent); }
+
+/* Schaltflächen */
+.btn { border: 0; background: var(--grad); color: #fff; box-shadow: var(--shadow-accent); }
+.btn.ghost { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.btn.ghost:hover { background: var(--accent-soft); }
+.report a.btn { color: #fff; }
+.report-fab { font-family: var(--font-display); font-weight: 800; letter-spacing: -.01em; }
+.link, .orte-sum button, .orte-reset button, .group-label button { color: var(--accent); text-underline-offset: 3px; }
+
+/* Eingabe, Auswahl */
+.search { background: var(--paper); border: 2px solid transparent; border-radius: 14px; }
+.search:hover { border-color: var(--line); }
+.search:focus { background: var(--panel); border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+.seg button, .chip-c, .chip { border: 2px solid var(--line); background: var(--panel); color: var(--ink); }
+.seg button:hover, .chip-c:hover, .chip:hover { border-color: var(--accent); }
+.seg button[aria-pressed="true"] { background: var(--grad); border-color: transparent; color: #fff; box-shadow: var(--shadow-accent); }
+.pick-btn { background: var(--accent-soft); border: 2px solid transparent; border-radius: 18px; box-shadow: none; }
+.pick-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+.pick-main small { color: var(--ink-2); }
+.pick-panel { border: 0; border-radius: 18px; background: var(--panel); box-shadow: var(--shadow-md); }
+.tile { border: 2px solid var(--line); border-radius: 14px; }
+.tile[aria-pressed="true"] { background: var(--accent-soft); }
+.tile .tick { background: var(--grad); color: #fff; }
+.orte-top { border-bottom: 0; box-shadow: 0 8px 12px -12px rgba(15, 23, 42, .35); }
+
+/* Karten (Listen, Kennzahlen, Themen, Schulwege) */
+.plist li button, .kz-card, .od-row, .issue, .school, .fam-h button, .places li button, .mine, .cards3 > div, .vienna div, .report, details.more-info, details.meas, .callout {
+  border: 1px solid var(--line); border-radius: 16px; background: var(--panel); box-shadow: var(--shadow-sm);
+}
+.issue, .school, .callout { border-left: 5px solid var(--sc, var(--rc, var(--accent))); }
+.callout { border-left-color: var(--accent); background: var(--accent-soft); box-shadow: none; }
+.callout a, .note a, .hero a { color: var(--accent); }
+details.more-info { background: var(--paper); box-shadow: none; }
+.plist li button:hover, .plist li button:focus-visible, .fam-h button:hover, .places li button:hover { border-color: var(--accent); background: var(--panel); box-shadow: var(--shadow-md); }
+.fam.open .fam-h button { border-color: var(--accent); background: var(--accent-soft); }
+.cat2.open { background: var(--paper); }
+.plist .more button, .places .more-btn { box-shadow: none; border-style: dashed; border-width: 2px; }
+.rico { background: var(--cc, var(--pin-bg)); color: #fff; box-shadow: 0 3px 10px color-mix(in srgb, var(--cc, var(--accent)) 40%, transparent); }
+.plist .t small { color: var(--ink-2); }
+
+/* Kennzahlen: Balken im Verlauf */
+.kz-card { padding: 14px 16px 16px; }
+.kz-row .bar { background: var(--paper); height: 10px; }
+.kz-row .bar i { background: var(--grad); }
+.kz-row .v { font-family: var(--font-display); font-weight: 800; letter-spacing: -.01em; }
+.od-row .v { font-family: var(--font-display); font-weight: 800; }
+.stat { border-radius: 14px; background: var(--paper); border: 0; }
+.wiz-prog i, .mine-steps i.on { background: var(--grad); }
+
+/* Karte: Symbole in der Farbe ihrer Ortsart */
+.cpin { background: var(--cc, var(--pin-bg)); color: var(--pin-ink); border-color: var(--pin-ring); box-shadow: 0 2px 8px color-mix(in srgb, var(--cc, #000) 55%, transparent), 0 1px 2px rgba(0, 0, 0, .35); }
+.pin-wrap:hover .cpin, .pin-wrap:focus-visible .cpin { transform: scale(1.15); }
+.pin-wrap:focus-visible { outline: none; }
+.pin-wrap:focus-visible .cpin { outline: 3px solid var(--accent); outline-offset: 2px; }
+.imark, .smark, .lmark, .pbadge { border-color: var(--pin-ring); }
+.leaflet-tooltip.st-label { font-family: var(--font-display); font-weight: 800; font-size: 14px; line-height: 1.3; letter-spacing: .06em; color: var(--map-st-label); text-align: center;
+  opacity: 1 !important; text-shadow: none; padding: 3px 10px; border-radius: 10px; background: color-mix(in srgb, var(--map-bg) 82%, transparent); box-shadow: 0 1px 6px rgba(15, 23, 42, .12); }
+
+/* Kartenwerkzeuge, Hinweise, Popups: schwebende, gerundete Flächen */
+.map-tools .tool, .leaflet-bar { border: 0 !important; border-radius: 14px !important; box-shadow: var(--shadow-md) !important; overflow: hidden; }
+.leaflet-bar a { border-bottom-color: var(--line) !important; }
+.map-tools .tool:hover, .leaflet-bar a:hover { color: var(--accent); background: var(--accent-soft); }
+.where, .demo-badge { border: 0; border-radius: 14px; box-shadow: var(--shadow-md); background: color-mix(in srgb, var(--panel) 90%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.demo-badge { box-shadow: var(--shadow-sm), inset 0 0 0 1.5px var(--c-spielplatz); }
+.leaflet-popup-content-wrapper { border-radius: 18px; box-shadow: var(--shadow-md); }
+.pop-cat { color: var(--ink-2); font-weight: 700; }
+.pop-cat .ic { color: var(--cc, var(--accent)); }
+.leaflet-control-attribution { border-radius: 10px 0 0 0; }
+.wiz, .proposal .vienna div { border: 0; border-radius: 22px; box-shadow: var(--shadow-md); }
+.wiz::before { content: ""; display: block; height: 5px; margin: -18px -18px 14px; background: var(--grad); }
+.topic { border-radius: 16px; }
+.topic[aria-pressed="true"], .chip[aria-pressed="true"] { background: var(--grad); border-color: transparent; color: #fff; }
+.topic[aria-pressed="true"] .topic-copy b, .topic[aria-pressed="true"] .topic-copy small { color: #fff; }
+.fact { border-top: 0; padding-top: 12px; position: relative; }
+.fact::before { content: ""; position: absolute; inset: 0 40% auto 0; height: 4px; border-radius: 4px; background: var(--grad); }
+.proposal { background: var(--paper); }
+
+@media (max-width: 760px) {
+  .panel { box-shadow: 0 -8px 30px rgba(15, 23, 42, .16); border-radius: 22px 22px 0 0; border-top: 0; }
+  .panel-head::before { inset: 8px auto auto 50%; width: 44px; height: 5px; border-radius: 5px; transform: translateX(-50%); background: var(--line); }
+  .panel-head { padding-top: 18px; }
+  .sheet-toggle { background: var(--accent-soft); color: var(--accent); border: 0; font-weight: 700; }
+  .dswitch { margin-left: -8px; }
+}
+
+/* Kurze Übergänge nur, wenn Bewegung erwünscht ist */
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .seg button, .chip, .chip-c, .tile, .topic, .tool-btn, .map-tools .tool, .leaflet-bar a, .search, .pick-btn,
+  .plist li button, .fam-h button, .places li button, .tabs button, .dswitch, .cpin {
+    transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease, border-color .16s ease, color .16s ease;
+  }
+  .tabs button::after { transition: transform .22s cubic-bezier(.2, .8, .2, 1); }
+  .btn:hover, .seg button:hover, .plist li button:hover, .map-tools .tool:hover { transform: translateY(-1px); }
+  .btn:active, .seg button:active, .plist li button:active { transform: translateY(0); }
+}
+.tile .ic, .tile[aria-pressed="true"] .ic { color: var(--cc, var(--accent)); }
+.tile[aria-pressed="true"] { border-color: var(--accent); }
