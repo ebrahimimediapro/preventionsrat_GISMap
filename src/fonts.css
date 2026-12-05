@@ -1,6 +1,8 @@
-/* Source Sans 3 (Adobe) und Merriweather (Eben Sorkin), beide SIL Open Font License 1.1, lokal gehostet (Latein inkl. Umlaute) */
+/* Source Sans 3 (Adobe), Plus Jakarta Sans (Tokotype) und Merriweather (Eben Sorkin), alle SIL Open Font License 1.1, lokal gehostet (Latein inkl. Umlaute) */
 @font-face { font-family: 'Source Sans 3'; font-style: normal; font-weight: 400; font-display: swap; src: url(__ROOT__fonts/source-sans-3-latin-400-normal.woff2) format('woff2'); }
 @font-face { font-family: 'Source Sans 3'; font-style: normal; font-weight: 600; font-display: swap; src: url(__ROOT__fonts/source-sans-3-latin-600-normal.woff2) format('woff2'); }
 @font-face { font-family: 'Source Sans 3'; font-style: normal; font-weight: 700; font-display: swap; src: url(__ROOT__fonts/source-sans-3-latin-700-normal.woff2) format('woff2'); }
 @font-face { font-family: 'Merriweather'; font-style: normal; font-weight: 700; font-display: swap; src: url(__ROOT__fonts/merriweather-latin-700-normal.woff2) format('woff2'); }
 @font-face { font-family: 'Merriweather'; font-style: normal; font-weight: 900; font-display: swap; src: url(__ROOT__fonts/merriweather-latin-900-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 700; font-display: swap; src: url(__ROOT__fonts/plus-jakarta-sans-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 800; font-display: swap; src: url(__ROOT__fonts/plus-jakarta-sans-latin-800-normal.woff2) format('woff2'); }

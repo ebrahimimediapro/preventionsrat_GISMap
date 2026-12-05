@@ -1,7 +1,7 @@
 /* Schulwege, Licht, Zahlen */
-:root { --risk-hoch: #b91c1c; --risk-mittel: #b7791f; --risk-gering: #2f855a; --zone: #1c64c8; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --risk-hoch: #ff7b7b; --risk-mittel: #f6c453; --risk-gering: #68d391; --zone: #6aa8ff; } }
-:root[data-theme="dark"] { --risk-hoch: #ff7b7b; --risk-mittel: #f6c453; --risk-gering: #68d391; --zone: #6aa8ff; }
+:root { --risk-hoch: #dc2626; --risk-mittel: #b45309; --risk-gering: #15803d; --zone: #2563eb; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --risk-hoch: #ff7b7b; --risk-mittel: #f6c453; --risk-gering: #4ade80; --zone: #6aa8ff; } }
+:root[data-theme="dark"] { --risk-hoch: #ff7b7b; --risk-mittel: #f6c453; --risk-gering: #4ade80; --zone: #6aa8ff; }
 .tabs { overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs button { white-space: nowrap; padding-inline: 8px; font-size: 15px; }

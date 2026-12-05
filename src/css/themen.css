@@ -1,7 +1,7 @@
 /* status + issues */
-:root { --st-offen: #c2410c; --st-bearb: #b7791f; --st-umgesetzt: #2f855a; --st-neu: #0891b2; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --st-offen: #fb923c; --st-bearb: #f6c453; --st-umgesetzt: #68d391; --st-neu: #22d3ee; } }
-:root[data-theme="dark"] { --st-offen: #fb923c; --st-bearb: #f6c453; --st-umgesetzt: #68d391; --st-neu: #22d3ee; }
+:root { --st-offen: #c2410c; --st-bearb: #b45309; --st-umgesetzt: #15803d; --st-neu: #0e7490; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --st-offen: #fb923c; --st-bearb: #f6c453; --st-umgesetzt: #4ade80; --st-neu: #22d3ee; } }
+:root[data-theme="dark"] { --st-offen: #fb923c; --st-bearb: #f6c453; --st-umgesetzt: #4ade80; --st-neu: #22d3ee; }
 .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--sc); white-space: nowrap; }
 .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--sc); }
 .pill.problem::before { border-radius: 1px; transform: rotate(45deg); }

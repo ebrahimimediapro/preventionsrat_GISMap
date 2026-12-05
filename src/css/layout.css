@@ -30,9 +30,6 @@ h1 { font-size: 21px; margin-top: 2px; }
   text-shadow: -1.5px 0 var(--map-bg), 1.5px 0 var(--map-bg), 0 -1.5px var(--map-bg), 0 1.5px var(--map-bg), 0 0 3px var(--map-bg); pointer-events: none; }
 .slabel.major { font-size: 12.5px; font-weight: 700; }
 .me-dot { width: 16px; height: 16px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 2px #2563eb55, 0 1px 5px rgba(0,0,0,.5); }
-:root { --map-label: #46546a; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --map-label: #c9d4e4; } }
-:root[data-theme="dark"] { --map-label: #c9d4e4; }
 @media (max-width: 760px) {
   .panel-head { padding-block: 8px 0; }
   .panel-head > :not(.titles):not(.head-actions) { grid-column: 1 / -1; }
