@@ -99,7 +99,7 @@ function fitToMatches() {
 }
 // Zoomabhängige Gruppen: Orte, die auf dem Bildschirm näher als clPx(z) beieinander liegen, werden zu einem Kreis mit Zahl
 // zusammengefasst. Weit weg = wenige Kreise (Wo ist viel?), nah dran = einzelne Symbole (Was ist genau hier?).
-// Ein Kreis sieht bewusst anders aus als ein Ort: Zahl statt Symbol, farbiger Ring zeigt die Mischung der Arten.
+// Ein Kreis sieht bewusst anders aus als ein Ort: Zahl statt Symbol, Farben wie die Pins, nur umgekehrt.
 const CL_OFF = 16.5;   // ab Zoom 16,5 immer einzeln
 const clPx = z => z < 14.5 ? 60 : z < 15.5 ? 44 : 36;   // Fangradius in Bildschirmpixeln: nah dran nur noch, was sich wirklich überdeckt
 let lastVis = [];
@@ -146,6 +146,7 @@ function drawPois() {
     clusterLayers.push(c); poiGroup.addLayer(c);
   }
   $("zoomNote").hidden = !grouped;
+  placeStLabels();
   if (openM && poiGroup.hasLayer(openM)) openM.openPopup();
 }
 map.on("zoomend", drawPois);

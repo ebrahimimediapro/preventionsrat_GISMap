@@ -92,6 +92,31 @@ function drawBounds() {
   } }).addTo(map);
   stLayer.eachLayer(l => l.bindTooltip(l.feature.properties.name + (ch && ch.val[l.feature.properties.name] != null ? `<br>${ch.fmt(ch.val[l.feature.properties.name])}` : ""), { permanent: true, direction: "center", className: "st-label", interactive: false }));
   bzLayer = L.geoJSON(bezirk, { pane: "bounds", interactive: false, style: { color: css("--map-boundary"), weight: 3, fill: false } }).addTo(map);
+  placeStLabels();
+}
+
+// Stadtteil-Namen nicht über Kreise und Symbole legen: Namen in die nächste freie Lage schieben
+const ST_SHIFT = [];
+for (const x of [0, -45, 45, -90, 90]) for (const y of [0, -30, 30, -60, 60, -90, 90]) ST_SHIFT.push([x, y]);
+ST_SHIFT.sort((a, b) => Math.hypot(a[0], a[1] * 1.5) - Math.hypot(b[0], b[1] * 1.5));
+function placeStLabels() {
+  if (!stLayer) return;
+  const obs = [...document.querySelectorAll(".leaflet-pois-pane .leaflet-marker-icon")].map(e => e.getBoundingClientRect());
+  const hit = (r, o) => Math.max(0, Math.min(r.right, o.right) - Math.max(r.left, o.left) + 4) * Math.max(0, Math.min(r.bottom, o.bottom) - Math.max(r.top, o.top) + 4);   // 4px Abstand
+  const box = map.getContainer().getBoundingClientRect();
+  const out = r => (Math.max(0, box.left + 4 - r.left) + Math.max(0, r.right - box.right + 4) + Math.max(0, box.top + 4 - r.top) + Math.max(0, r.bottom - box.bottom + 4)) * 1000;   // Name bleibt sichtbar
+  stLayer.eachLayer(l => {
+    const t = l.getTooltip(), el = t && t.getElement();
+    if (!el || !el.offsetWidth) return;
+    let best = null;
+    for (const [x, y] of ST_SHIFT) {
+      t.options.offset = L.point(x, y); t.update();
+      const r = el.getBoundingClientRect(), cost = obs.reduce((a, o) => a + hit(r, o), out(r));
+      if (!best || cost < best.cost) best = { x, y, cost };
+      if (!cost) break;
+    }
+    t.options.offset = L.point(best.x, best.y); t.update();
+  });
 }
 
 // unlit paths
