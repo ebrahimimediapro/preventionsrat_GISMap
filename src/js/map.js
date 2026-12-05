@@ -91,32 +91,35 @@ function drawBounds() {
       fillOpacity: ch && v != null ? 0.12 + 0.5 * (ch.max > ch.min ? (v - ch.min) / (ch.max - ch.min) : 0.5) : (state.district === f.properties.name ? 0.06 : 0) };
   } }).addTo(map);
   stLayer.eachLayer(l => l.bindTooltip(l.feature.properties.name + (ch && ch.val[l.feature.properties.name] != null ? `<br>${ch.fmt(ch.val[l.feature.properties.name])}` : ""), { permanent: true, direction: "center", className: "st-label", interactive: false }));
+  stLayer.eachLayer(l => l.openTooltip(stAnchor(l.feature)));
   bzLayer = L.geoJSON(bezirk, { pane: "bounds", interactive: false, style: { color: css("--map-boundary"), weight: 3, fill: false } }).addTo(map);
-  placeStLabels();
 }
 
-// Stadtteil-Namen nicht über Kreise und Symbole legen: Namen in die nächste freie Lage schieben
-const ST_SHIFT = [];
-for (const x of [0, -45, 45, -90, 90]) for (const y of [0, -30, 30, -60, 60, -90, 90]) ST_SHIFT.push([x, y]);
-ST_SHIFT.sort((a, b) => Math.hypot(a[0], a[1] * 1.5) - Math.hypot(b[0], b[1] * 1.5));
-function placeStLabels() {
-  if (!stLayer) return;
-  const obs = [...document.querySelectorAll(".leaflet-pois-pane .leaflet-marker-icon")].map(e => e.getBoundingClientRect());
-  const hit = (r, o) => Math.max(0, Math.min(r.right, o.right) - Math.max(r.left, o.left) + 4) * Math.max(0, Math.min(r.bottom, o.bottom) - Math.max(r.top, o.top) + 4);   // 4px Abstand
-  const box = map.getContainer().getBoundingClientRect();
-  const out = r => (Math.max(0, box.left + 4 - r.left) + Math.max(0, r.right - box.right + 4) + Math.max(0, box.top + 4 - r.top) + Math.max(0, r.bottom - box.bottom + 4)) * 1000;   // Name bleibt sichtbar
-  stLayer.eachLayer(l => {
-    const t = l.getTooltip(), el = t && t.getElement();
-    if (!el || !el.offsetWidth) return;
-    let best = null;
-    for (const [x, y] of ST_SHIFT) {
-      t.options.offset = L.point(x, y); t.update();
-      const r = el.getBoundingClientRect(), cost = obs.reduce((a, o) => a + hit(r, o), out(r));
-      if (!best || cost < best.cost) best = { x, y, cost };
-      if (!cost) break;
-    }
-    t.options.offset = L.point(best.x, best.y); t.update();
-  });
+// Stadtteil-Namen stehen fest an der leersten Stelle ihres Stadtteils: weit weg von allen Orten und vom Rand.
+// Einmal berechnet, damit die Namen beim Zoomen nicht springen.
+var ST_ANCHOR = {};   // var: drawBounds() läuft schon, bevor diese Zeile erreicht ist
+function stAnchor(f) {
+  const name = f.properties.name;
+  if (ST_ANCHOR[name]) return ST_ANCHOR[name];
+  const Z = 15, P = ll => map.project(ll, Z);
+  const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+  const rings = polys.flatMap(pl => pl.map(r => r.map(([x, y]) => P(L.latLng(y, x)))));
+  const inside = q => { let c = false; rings.forEach(r => { for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i].y > q.y) !== (r[j].y > q.y) && q.x < (r[j].x - r[i].x) * (q.y - r[i].y) / (r[j].y - r[i].y) + r[i].x) c = !c; }); return c; };
+  const segD = (q, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.y - a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(q.x - a.x - t * dx, q.y - a.y - t * dy); };
+  const pois = DATA.pois.features.map(p => P(L.latLng(p.geometry.coordinates[1], p.geometry.coordinates[0])));
+  const xs = rings.flat().map(p => p.x), ys = rings.flat().map(p => p.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), N = 36;
+  const mid = L.point((x0 + x1) / 2, (y0 + y1) / 2);
+  let best = null;
+  for (let i = 1; i < N; i++) for (let j = 1; j < N; j++) {
+    const q = L.point(x0 + (x1 - x0) * i / N, y0 + (y1 - y0) * j / N);
+    if (!inside(q)) continue;
+    let dP = Infinity; for (const p of pois) { const d = Math.hypot((p.x - q.x) / 3, p.y - q.y); if (d < dP) dP = d; }   // Namen sind breit: seitlich mehr Abstand
+    let dE = Infinity; rings.forEach(r => { for (let k = 1; k < r.length; k++) dE = Math.min(dE, segD(q, r[k - 1], r[k])); });
+    const score = Math.min(dP, dE / 2.5) - q.distanceTo(mid) * 0.03;
+    if (!best || score > best.score) best = { q, score };
+  }
+  return (ST_ANCHOR[name] = best ? map.unproject(best.q, Z) : L.geoJSON(f).getBounds().getCenter());
 }
 
 // unlit paths

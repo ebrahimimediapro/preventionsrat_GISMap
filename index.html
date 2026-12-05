@@ -113,7 +113,8 @@ h1, .dtitle { font-weight: 900; font-size: 24px; line-height: 1.15; }
 .ccl-key { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 3px; box-sizing: border-box; border-radius: 50%; vertical-align: middle; margin-right: 4px;
   background: var(--pin-bg); box-shadow: 0 0 0 1px var(--panel); }
 .ccl-key b { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--panel); color: var(--ink); font: 800 11px/1 var(--font-body); }
-@media (prefers-reduced-motion: no-preference) { .ccl { transition: transform .15s; } .ccl-wrap:hover .ccl { transform: scale(1.08); } }
+@media (prefers-reduced-motion: no-preference) { .ccl { transition: transform .15s; } .ccl-wrap:hover .ccl { transform: scale(1.08); }
+  .leaflet-marker-icon.glide { transition: transform .32s cubic-bezier(.2, .7, .3, 1), opacity .32s ease; } }
 </style>
 <style>/* required styles */
 
@@ -2122,32 +2123,35 @@ function drawBounds() {
       fillOpacity: ch && v != null ? 0.12 + 0.5 * (ch.max > ch.min ? (v - ch.min) / (ch.max - ch.min) : 0.5) : (state.district === f.properties.name ? 0.06 : 0) };
   } }).addTo(map);
   stLayer.eachLayer(l => l.bindTooltip(l.feature.properties.name + (ch && ch.val[l.feature.properties.name] != null ? `<br>${ch.fmt(ch.val[l.feature.properties.name])}` : ""), { permanent: true, direction: "center", className: "st-label", interactive: false }));
+  stLayer.eachLayer(l => l.openTooltip(stAnchor(l.feature)));
   bzLayer = L.geoJSON(bezirk, { pane: "bounds", interactive: false, style: { color: css("--map-boundary"), weight: 3, fill: false } }).addTo(map);
-  placeStLabels();
 }
 
-// Stadtteil-Namen nicht über Kreise und Symbole legen: Namen in die nächste freie Lage schieben
-const ST_SHIFT = [];
-for (const x of [0, -45, 45, -90, 90]) for (const y of [0, -30, 30, -60, 60, -90, 90]) ST_SHIFT.push([x, y]);
-ST_SHIFT.sort((a, b) => Math.hypot(a[0], a[1] * 1.5) - Math.hypot(b[0], b[1] * 1.5));
-function placeStLabels() {
-  if (!stLayer) return;
-  const obs = [...document.querySelectorAll(".leaflet-pois-pane .leaflet-marker-icon")].map(e => e.getBoundingClientRect());
-  const hit = (r, o) => Math.max(0, Math.min(r.right, o.right) - Math.max(r.left, o.left) + 4) * Math.max(0, Math.min(r.bottom, o.bottom) - Math.max(r.top, o.top) + 4);   // 4px Abstand
-  const box = map.getContainer().getBoundingClientRect();
-  const out = r => (Math.max(0, box.left + 4 - r.left) + Math.max(0, r.right - box.right + 4) + Math.max(0, box.top + 4 - r.top) + Math.max(0, r.bottom - box.bottom + 4)) * 1000;   // Name bleibt sichtbar
-  stLayer.eachLayer(l => {
-    const t = l.getTooltip(), el = t && t.getElement();
-    if (!el || !el.offsetWidth) return;
-    let best = null;
-    for (const [x, y] of ST_SHIFT) {
-      t.options.offset = L.point(x, y); t.update();
-      const r = el.getBoundingClientRect(), cost = obs.reduce((a, o) => a + hit(r, o), out(r));
-      if (!best || cost < best.cost) best = { x, y, cost };
-      if (!cost) break;
-    }
-    t.options.offset = L.point(best.x, best.y); t.update();
-  });
+// Stadtteil-Namen stehen fest an der leersten Stelle ihres Stadtteils: weit weg von allen Orten und vom Rand.
+// Einmal berechnet, damit die Namen beim Zoomen nicht springen.
+var ST_ANCHOR = {};   // var: drawBounds() läuft schon, bevor diese Zeile erreicht ist
+function stAnchor(f) {
+  const name = f.properties.name;
+  if (ST_ANCHOR[name]) return ST_ANCHOR[name];
+  const Z = 15, P = ll => map.project(ll, Z);
+  const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+  const rings = polys.flatMap(pl => pl.map(r => r.map(([x, y]) => P(L.latLng(y, x)))));
+  const inside = q => { let c = false; rings.forEach(r => { for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i].y > q.y) !== (r[j].y > q.y) && q.x < (r[j].x - r[i].x) * (q.y - r[i].y) / (r[j].y - r[i].y) + r[i].x) c = !c; }); return c; };
+  const segD = (q, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.y - a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(q.x - a.x - t * dx, q.y - a.y - t * dy); };
+  const pois = DATA.pois.features.map(p => P(L.latLng(p.geometry.coordinates[1], p.geometry.coordinates[0])));
+  const xs = rings.flat().map(p => p.x), ys = rings.flat().map(p => p.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), N = 36;
+  const mid = L.point((x0 + x1) / 2, (y0 + y1) / 2);
+  let best = null;
+  for (let i = 1; i < N; i++) for (let j = 1; j < N; j++) {
+    const q = L.point(x0 + (x1 - x0) * i / N, y0 + (y1 - y0) * j / N);
+    if (!inside(q)) continue;
+    let dP = Infinity; for (const p of pois) { const d = Math.hypot((p.x - q.x) / 3, p.y - q.y); if (d < dP) dP = d; }   // Namen sind breit: seitlich mehr Abstand
+    let dE = Infinity; rings.forEach(r => { for (let k = 1; k < r.length; k++) dE = Math.min(dE, segD(q, r[k - 1], r[k])); });
+    const score = Math.min(dP, dE / 2.5) - q.distanceTo(mid) * 0.03;
+    if (!best || score > best.score) best = { q, score };
+  }
+  return (ST_ANCHOR[name] = best ? map.unproject(best.q, Z) : L.geoJSON(f).getBounds().getCenter());
 }
 
 // unlit paths
@@ -2342,13 +2346,21 @@ function fitToMatches() {
   if (lastVis.length === 1) map.setView(b.getCenter(), Math.max(map.getZoom(), 17), { animate: false });
   else map.fitBounds(b, { padding: [40, 40], maxZoom: 17, animate: false });
 }
-// Zoomabhängige Gruppen: Orte, die auf dem Bildschirm näher als clPx(z) beieinander liegen, werden zu einem Kreis mit Zahl
-// zusammengefasst. Weit weg = wenige Kreise (Wo ist viel?), nah dran = einzelne Symbole (Was ist genau hier?).
+// Zoomabhängige Gruppen: nahe Orte werden zu einem Kreis mit Zahl zusammengefasst.
+// Weit weg = wenige Kreise (Wo ist viel?), nah dran = einzelne Symbole (Was ist genau hier?).
 // Ein Kreis sieht bewusst anders aus als ein Ort: Zahl statt Symbol, Farben wie die Pins, nur umgekehrt.
-const CL_OFF = 16.5;   // ab Zoom 16,5 immer einzeln
-const clPx = z => z < 14.5 ? 60 : z < 15.5 ? 44 : 36;   // Fangradius in Bildschirmpixeln: nah dran nur noch, was sich wirklich überdeckt
+// Ruhig statt zappelig:
+//  - Gruppen wechseln nur an ganzen Zoomstufen (11 … 16), ab 16,5 ist jeder Ort einzeln.
+//  - Die Stufen sind verschachtelt (jeder Kreis besteht aus Kreisen der nächsten Stufe), deshalb
+//    teilt sich ein Kreis beim Heranzoomen sichtbar auf und fließt beim Herauszoomen wieder zusammen.
+//  - Die Gruppen hängen nur von Filter und Stufe ab, nicht vom Kartenausschnitt.
+const CL_OFF = 16.5, CL_MIN = 11, CL_TOP = 17;   // Stufe 17 = alle einzeln
+const clPx = k => k <= 13 ? 60 : k === 14 ? 52 : k === 15 ? 44 : 36;   // Fangradius in Bildschirmpixeln je Stufe
+const clLevel = z => z >= CL_OFF ? CL_TOP : Math.max(CL_MIN, Math.min(16, Math.floor(z + 1e-6)));
+const MOVE_MS = 320;
 let lastVis = [];
 const clusterLayers = [];
+let clTree = null, shownLevel = null, shown = new Set();
 function clusterIcon(ms) {
   const n = ms.length, cnt = {};
   ms.forEach(m => { const k = m.feature.properties.category; cnt[k] = (cnt[k] || 0) + 1; });
@@ -2357,48 +2369,110 @@ function clusterIcon(ms) {
   return { icon: L.divIcon({ className: "ccl-wrap", html: `<span class="ccl" style="width:${s}px;height:${s}px"><b>${n}</b></span>`, iconSize: [s, s], iconAnchor: [s / 2, s / 2] }),
     label: `${n} Orte: ` + parts.map(c => `${cnt[c[0]]} × ${c[1]}`).join(", ") };
 }
-function groupPoints(ms, z) {
-  if (z >= CL_OFF) return ms.map(m => [m]);
-  const R = clPx(z);
-  const pts = ms.map(m => ({ m, p: map.project(m.getLatLng(), z), used: false }));
-  const out = [];
-  for (const a of pts) {
-    if (a.used) continue;
-    a.used = true; const g = [a];
-    for (const b of pts) if (!b.used && Math.abs(b.p.x - a.p.x) < R && Math.abs(b.p.y - a.p.y) < R && a.p.distanceTo(b.p) < R) { b.used = true; g.push(b); }
-    out.push(g.map(x => x.m));
+// Baum über alle Stufen: Stufe 17 sind die Orte selbst, jede tiefere Stufe fasst Gruppen der Stufe darüber zusammen.
+// Eine Gruppe, die nichts dazubekommt, bleibt dasselbe Objekt; so sieht man später, was sich wirklich ändert.
+function buildTree(ms) {
+  const top = ms.map(m => ({ ms: [m], ll: m.getLatLng(), mk: m }));
+  const lv = { [CL_TOP]: top };
+  ms.forEach((m, i) => { m._grp = { [CL_TOP]: top[i] }; });
+  let prev = top;
+  for (let k = 16; k >= CL_MIN; k--) {
+    const R = clPx(k);
+    const pts = prev.map(g => ({ g, p: map.project(g.ll, k), used: false }))
+      .sort((a, b) => b.g.ms.length - a.g.ms.length || a.p.y - b.p.y || a.p.x - b.p.x);
+    const out = [];
+    for (const a of pts) {
+      if (a.used) continue;
+      a.used = true; const mem = [a];
+      for (const b of pts) if (!b.used && Math.abs(b.p.x - a.p.x) < R && Math.abs(b.p.y - a.p.y) < R && a.p.distanceTo(b.p) < R) { b.used = true; mem.push(b); }
+      let g = a.g;
+      if (mem.length > 1) {
+        const all = mem.flatMap(x => x.g.ms);
+        let lat = 0, lng = 0; all.forEach(m => { const q = m.getLatLng(); lat += q.lat; lng += q.lng; });
+        g = { ms: all, ll: L.latLng(lat / all.length, lng / all.length), mk: null };
+      }
+      out.push(g);
+    }
+    out.forEach(g => g.ms.forEach(m => { m._grp[k] = g; }));
+    lv[k] = out; prev = out;
   }
-  return out;
+  return lv;
+}
+function clusterMarker(g) {
+  if (g.mk) return g.mk;
+  const b = L.latLngBounds(g.ms.map(m => m.getLatLng())), { icon, label } = clusterIcon(g.ms);
+  const c = L.marker(g.ll, { icon, pane: "pois", title: label + ". Antippen zum Heranzoomen.", riseOnHover: true });
+  c.bindTooltip(label, { direction: "top", offset: [0, -24], className: "ccl-tip" });
+  c.on("click", () => {
+    const z = map.getZoom(), zf = map.getBoundsZoom(b.pad(0.15));
+    map.setView(g.ll, Math.min(19, Math.max(zf, Math.floor(z) + 2)), { animate: !reduceMotion() });
+  });
+  c._g = g;
+  return (g.mk = c);
+}
+const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Bewegungen: kurz eine CSS-Übergangsklasse, danach wieder ohne, damit Verschieben der Karte nicht nachzieht
+const ghostGroup = L.layerGroup().addTo(map);
+let moving = [], moveT = null;
+function finishMoves() {
+  clearTimeout(moveT); moveT = null;
+  moving.forEach(f => f()); moving = [];
+  ghostGroup.clearLayers();
+}
+map.on("zoomstart", finishMoves);
+function glide(mk, from, to, fadeIn, fadeOut) {
+  const el = mk.getElement && mk.getElement();
+  if (!el) return;
+  mk.setLatLng(from); if (fadeIn) mk.setOpacity(0);
+  void el.offsetWidth;   // Startlage erst zeichnen, dann gleiten
+  el.classList.add("glide");
+  mk.setLatLng(to); mk.setOpacity(fadeOut ? 0 : 1);
+  moving.push(() => { el.classList.remove("glide"); mk.setOpacity(1); });
 }
 function drawPois() {
-  const z = map.getZoom(), far = z < 14.5;
+  finishMoves();
+  const lvl = clLevel(map.getZoom()), far = lvl < 14;
+  if (!clTree) { clTree = buildTree(lastVis); shownLevel = null; }
   const openM = lastVis.find(m => m.isPopupOpen && m.isPopupOpen());   // Popup überlebt das Neuzeichnen (z. B. nach Klick in der Liste)
-  poiGroup.clearLayers(); clusterLayers.length = 0;
-  let grouped = 0;
-  for (const g of groupPoints(lastVis, z)) {
-    if (g.length === 1 || (openM && g.includes(openM))) {
-      for (const m of g) { if (m._small !== far) { m.setIcon(pinIcon(m.feature.properties.category, far)); m._small = far; } poiGroup.addLayer(m); }
-      continue;
-    }
-    grouped++;
-    const b = L.latLngBounds(g.map(m => m.getLatLng())), { icon, label } = clusterIcon(g);
-    const c = L.marker(b.getCenter(), { icon, pane: "pois", title: label + ". Antippen zum Heranzoomen.", riseOnHover: true });
-    c.bindTooltip(label, { direction: "top", offset: [0, -24], className: "ccl-tip" });
-    c.on("click", () => {
-      const zf = map.getBoundsZoom(b.pad(0.15));
-      map.setView(b.getCenter(), Math.min(19, Math.max(zf, Math.floor(z) + 2)), { animate: !matchMedia("(prefers-reduced-motion: reduce)").matches });
-    });
-    clusterLayers.push(c); poiGroup.addLayer(c);
+  const want = [];
+  for (const g of clTree[lvl]) {
+    if (g.ms.length === 1 || (openM && g.ms.includes(openM))) g.ms.forEach(m => want.push(m));
+    else want.push(clusterMarker(g));
   }
+  const wantSet = new Set(want), prevLevel = shownLevel, animate = prevLevel != null && prevLevel !== lvl && !reduceMotion() && map.hasLayer(poiGroup);
+  // Herauszoomen: was verschwindet, gleitet zuerst in seinen neuen Kreis
+  const leaving = [];
+  shown.forEach(mk => { if (!wantSet.has(mk)) { poiGroup.removeLayer(mk); leaving.push(mk); } });
+  if (animate && lvl < prevLevel) leaving.forEach(mk => {
+    const m0 = mk.feature ? mk : mk._g.ms[0];
+    const to = m0 && m0._grp[lvl]; if (!to) return;
+    const back = mk.getLatLng();
+    ghostGroup.addLayer(mk); glide(mk, back, to.ll, false, true);
+    moving.push(() => { ghostGroup.removeLayer(mk); mk.setLatLng(back); });
+  });
+  clusterLayers.length = 0;
+  let grouped = 0;
+  for (const mk of want) {
+    if (mk.feature) { if (mk._small !== far) { mk.setIcon(pinIcon(mk.feature.properties.category, far)); mk._small = far; } }
+    else { clusterLayers.push(mk); grouped++; }
+    if (shown.has(mk)) continue;
+    poiGroup.addLayer(mk);
+    if (!animate) continue;
+    const m0 = mk.feature ? mk : mk._g.ms[0], home = mk.getLatLng();
+    // Heranzoomen: Neues kommt aus dem Kreis, in dem es eben noch steckte; Herauszoomen: neuer Kreis blendet ein
+    const from = lvl > prevLevel ? m0._grp[prevLevel].ll : home;
+    glide(mk, from, home, true, false);
+  }
+  shown = wantSet; shownLevel = lvl;
+  if (moving.length) moveT = setTimeout(finishMoves, MOVE_MS + 40);
   $("zoomNote").hidden = !grouped;
-  placeStLabels();
   if (openM && poiGroup.hasLayer(openM)) openM.openPopup();
 }
-map.on("zoomend", drawPois);
+map.on("zoomend", () => { if (clLevel(map.getZoom()) !== shownLevel) drawPois(); });   // innerhalb einer Stufe bleibt alles stehen
 function render() {
   document.querySelectorAll("#districts button").forEach(b => b.setAttribute("aria-pressed", b.dataset.d === state.district));
   renderCats();
-  lastVis = visible(); drawPois();
+  lastVis = visible(); clTree = null; drawPois();
 }
 
 function setSheet(open) {
