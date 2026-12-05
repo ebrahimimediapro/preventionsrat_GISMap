@@ -45,6 +45,23 @@ def pack_basemap(base):
     return out
 
 
+INCLUDE = re.compile(r"^[ \t]*<!--@include (\S+?)-->[ \t]*\n", re.M)
+
+
+def expand_includes(text, base=SRC):
+    """Replace each line `<!--@include path-->` with the file's content (path relative to src/).
+    The template is only the skeleton; styles, markup and scripts of each UI part live in
+    src/css, src/html and src/js, so the parts can be edited without touching each other."""
+    def sub(m):
+        f = base / m.group(1)
+        try:
+            body = f.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            sys.exit(f"FEHLER: {f} fehlt (eingebunden in src/map.template.html).")
+        return expand_includes(body if body.endswith("\n") else body + "\n", base)
+    return INCLUDE.sub(sub, text)
+
+
 EMAIL = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$")
 
 
@@ -93,7 +110,7 @@ def build(slug, cfg, all_cfg):
         "kennzahlen": load("kennzahlen.json"),
         "basemap": pack_basemap(load("basemap.json")),
     }
-    html = (SRC / "map.template.html").read_text(encoding="utf-8")
+    html = expand_includes((SRC / "map.template.html").read_text(encoding="utf-8"))
     root = os.path.relpath(ROOT, (ROOT / cfg["out"]).parent).replace(os.sep, "/")
     root = "" if root == "." else root + "/"
     html = html.replace("/*__LEAFLET_CSS__*/", (SRC / "leaflet-1.9.4.css").read_text(encoding="utf-8"))

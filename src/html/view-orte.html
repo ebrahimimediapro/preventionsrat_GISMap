@@ -1,0 +1,29 @@
+    <div class="panel-body" id="panelBody">
+      <div class="orte-top">
+        <p class="hero">Orte im Bezirk finden. Wählen Sie, was auf der Karte erscheinen soll.</p>
+        <input class="search" id="q" type="search" placeholder="Suchen: Schule, Jugendzentrum, Straße …" aria-label="Orte suchen" autocomplete="off">
+        <button type="button" class="pick-btn" id="pickBtn" aria-expanded="false" aria-controls="pickPanel">
+          <span class="pick-main"><b>Was möchten Sie sehen?</b><small id="pickSummary"></small></span>
+          <span class="pick-icons" id="selIcons" aria-hidden="true"></span>
+          <span class="chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="pick-panel" id="pickPanel" hidden>
+          <div id="pickGrid"></div>
+          <div class="pick-actions">
+            <button type="button" class="link" id="pickAll">Alle auswählen</button>
+            <button type="button" class="link" id="pickNone">Keine</button>
+            <button type="button" class="btn" id="pickDone">Fertig</button>
+          </div>
+        </div>
+      </div>
+      <div class="seg" id="districts" role="group" aria-label="Stadtteil wählen"></div>
+      <div class="orte-sum"><span id="resTitle">Orte</span></div>
+      <div class="orte-reset" id="resetRow" hidden><span id="emptyHint"></span><button id="resetView" type="button">Standardansicht wiederherstellen</button></div>
+      <ul class="plist" id="cats"></ul>
+      <p class="note" id="zoomNote" hidden>Spielplätze, Haltestellen, Sportorte und Grünflächen erscheinen auf der Karte erst beim Heranzoomen.</p>
+      <footer class="foot">
+        Daten: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> (ODbL), Stand <span id="asof"></span>.
+        Fehlt ein Ort? In OpenStreetMap ergänzen, er erscheint beim nächsten Datenabruf.
+        <div class="credit" style="margin-top:6px">Entwurf, nicht offiziell · Entwickelt von <b>Mohammad B. Saryazdi</b></div>
+      </footer>
+    </div>

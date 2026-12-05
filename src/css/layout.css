@@ -1,0 +1,50 @@
+/* v3: layout, tabs, map tools */
+.panel-head { grid-template-columns: 1fr auto; align-items: start; gap: 8px 10px; padding-block: 14px 0; }
+.panel-head .tabs { grid-column: 1 / -1; }
+h1 { font-size: 21px; margin-top: 2px; }
+.head-actions { display: flex; gap: 6px; align-items: center; }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; overflow: visible; margin: 0 -16px; padding: 0 8px; }
+.tabs button { display: grid; justify-items: center; gap: 1px; padding: 7px 2px 6px; font-size: 14px; border-bottom-width: 3px; }
+.tabs .ti { font-size: 16px; line-height: 1; opacity: .75; }
+.tabs button[aria-selected="true"] .ti { color: var(--accent); opacity: 1; }
+.panel { min-width: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.dswitch { appearance: none; -webkit-appearance: none; font: inherit; font-family: var(--font-display); font-weight: 700; font-size: 21px; line-height: 1.1; color: var(--ink); background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center; border: 1px solid var(--line); border-radius: 10px; padding: 6px 32px 6px 10px; max-width: 100%; cursor: pointer; }
+.dtitle { font-family: var(--font-display); font-weight: 700; font-size: 21px; line-height: 1.1; color: var(--ink); }
+.dswitch:hover { border-color: var(--accent); }
+.dswitch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.app { grid-template-columns: 372px 1fr; }
+.search { font-size: 16px; padding: 10px 12px; }
+.map-tools { position: absolute; z-index: 900; top: 12px; right: 12px; display: grid; gap: 8px; justify-items: end; }
+.map-tools .tool { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.map-tools .tool:hover { border-color: var(--accent); color: var(--accent); }
+.map-tools .tool:focus-visible, .report-fab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.report-fab { box-shadow: 0 2px 10px rgba(0,0,0,.3); border-radius: 999px; padding: 10px 16px; font-size: 15px; }
+.report-fab span { font-size: 16px; margin-right: 2px; }
+.where { position: absolute; z-index: 900; left: 12px; bottom: 28px; max-width: calc(100% - 24px); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; font-size: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.where b { font-family: var(--font-display); font-size: 16px; }
+.leaflet-top.leaflet-left { top: 0; }
+.leaflet-bottom.leaflet-left .leaflet-control-scale { margin-left: 12px; margin-bottom: 8px; }
+.leaflet-control-scale-line { background: color-mix(in srgb, var(--panel) 80%, transparent); color: var(--ink); border-color: var(--ink-2); font-size: 13px; }
+.slabel { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 11.5px/1 var(--font-body); color: var(--map-label); letter-spacing: .01em;
+  text-shadow: -1.5px 0 var(--map-bg), 1.5px 0 var(--map-bg), 0 -1.5px var(--map-bg), 0 1.5px var(--map-bg), 0 0 3px var(--map-bg); pointer-events: none; }
+.slabel.major { font-size: 12.5px; font-weight: 700; }
+.me-dot { width: 16px; height: 16px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 2px #2563eb55, 0 1px 5px rgba(0,0,0,.5); }
+:root { --map-label: #46546a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --map-label: #c9d4e4; } }
+:root[data-theme="dark"] { --map-label: #c9d4e4; }
+@media (max-width: 760px) {
+  .panel-head { padding-block: 8px 0; }
+  .panel-head > :not(.titles):not(.head-actions) { grid-column: 1 / -1; }
+  .panel-head .eyebrow { font-size: 13px; }
+  h1 { font-size: 18px; }
+  .dtitle { font-size: 17px; }
+  .dswitch { font-size: 17px; padding-block: 4px; }
+  .tabs button { padding-block: 5px 4px; font-size: 14px; }
+  .tabs .ti { font-size: 14px; }
+  .panel.collapsed .tabs { display: none; }
+  .map-tools { top: 8px; right: 8px; }
+  .where { bottom: 36px; left: 8px; font-size: 14px; }
+  .report-fab { padding: 8px 12px; font-size: 14px; }
+}
+

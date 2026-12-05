@@ -1,0 +1,11 @@
+    <div id="map" role="region" tabindex="-1" aria-label="Karte des Stadtbezirks" aria-describedby="mapHelp"></div>
+    <p class="sr-only" id="mapHelp">Alle Orte finden Sie auch als Liste im Bereich Orte. Mit den Pfeiltasten verschieben Sie die Karte, mit Plus und Minus zoomen Sie.</p>
+ <div class="demo-badge" aria-hidden="true">Entwurf – nicht offiziell · Demo</div>
+    <div class="map-tools" role="group" aria-label="Kartenwerkzeuge">
+      <button class="btn report-fab" type="button" id="fabReport"><span aria-hidden="true">＋</span> Anliegen teilen</button>
+      <button class="tool" type="button" id="themeBtn" title="Darstellung wechseln" aria-label="Darstellung wechseln: automatisch, hell oder dunkel"><span aria-hidden="true" id="themeIcon">◐</span></button>
+      <button class="tool" type="button" id="locateBtn" title="Mein Standort" aria-label="Mein Standort anzeigen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg></button>
+      <button class="tool" type="button" id="homeBtn" title="Ganzer Stadtbezirk" aria-label="Ganzen Stadtbezirk zeigen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+    <div class="where" id="where" aria-live="polite" hidden></div>
+    <section class="wiz" id="wiz" role="dialog" aria-modal="false" aria-labelledby="wizTitle" hidden></section>

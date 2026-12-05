@@ -1,0 +1,27 @@
+/* status + issues */
+:root { --st-offen: #c2410c; --st-bearb: #b7791f; --st-umgesetzt: #2f855a; --st-neu: #0891b2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --st-offen: #fb923c; --st-bearb: #f6c453; --st-umgesetzt: #68d391; --st-neu: #22d3ee; } }
+:root[data-theme="dark"] { --st-offen: #fb923c; --st-bearb: #f6c453; --st-umgesetzt: #68d391; --st-neu: #22d3ee; }
+.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--sc); white-space: nowrap; }
+.pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--sc); }
+.pill.problem::before { border-radius: 1px; transform: rotate(45deg); }
+.btn { font: inherit; font-size: 15px; font-weight: 700; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); cursor: pointer; text-align: center; text-decoration: none; display: inline-block; }
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn.small { font-size: 14px; padding: 5px 9px; font-weight: 600; }
+.summary-row { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; color: var(--ink-2); }
+.summary-row b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.issues { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.issue { border: 1px solid var(--line); border-left: 4px solid var(--sc); border-radius: 8px; padding: 10px 12px; display: grid; gap: 5px; min-width: 0; }
+.issue h3 { margin: 0; font-family: var(--font-display); font-size: 17px; font-weight: 700; line-height: 1.2; }
+.issue p { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.issue .meta { font-size: 14px; color: var(--ink-2); }
+.issue .next { font-size: 14px; }
+.issue .next b { font-weight: 700; }
+.issue .acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.issue .acts a { font-size: 14px; color: var(--accent); }
+.note { font-size: 14px; color: var(--ink-2); margin: 0; }
+.imark { width: 22px; height: 22px; box-sizing: border-box; border: 2.5px solid var(--panel); background: var(--sc); box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.imark.problem { transform: rotate(45deg); border-radius: 3px; }
+.imark.massnahme { border-radius: 50%; }
+.imark.live { outline: 2px dashed var(--sc); outline-offset: 2px; }
+

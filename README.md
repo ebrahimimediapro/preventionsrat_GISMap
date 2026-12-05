@@ -97,7 +97,10 @@ Webserver veröffentlicht werden.
 - `scripts/fetch_osm.py` – Abruf über die Overpass-API (Stadtbezirk = OSM-Relation 1862974)
 - `scripts/fetch_basemap.py` – Grundkarte für den Kartenausschnitt
 - `scripts/build_map.py` – ordnet Orte den Stadtteilen zu und baut `index.html`
-- `src/map.template.html` – Kartenoberfläche (Leaflet 1.9.4)
+- `src/map.template.html` – Gerüst der Kartenoberfläche (Leaflet 1.9.4); bindet die Teile mit `<!--@include pfad-->` ein (Pfad relativ zu `src/`, Reihenfolge = Reihenfolge im Gerüst)
+  - `src/css/` – Stile je Bereich (`tokens.css` Farben und Themen, `base.css`, `layout.css`, `orte.css`, `themen.css`, `report*.css`, `schulweg.css`, `zahlen.css`, `proposal.css`, `senior.css` …)
+  - `src/html/` – Markup je Bereich (`panel-head.html`, `view-orte.html`, `view-themen.html`, `view-schulweg.html`, `view-zahlen.html`, `view-ueber.html`, `map-overlays.html`, `proposal.html`)
+  - `src/js/` – Skripte je Bereich, alle im selben `<script>` und daher mit gemeinsamem Gültigkeitsbereich (`state.js`, `map.js`, `pois.js`, `orte.js`, `themen.js`, `report.js`, `my-reports.js`, `orientation.js`, `schulweg.js`, `zahlen.js`, `views.js`, `init.js`)
 - `scripts/fetch_schulumfeld.py`, `scripts/analyse_schulwege.py` – Schulweg- und Beleuchtungsanalyse
 - `data/` – abgerufene Rohdaten (GeoJSON), Analyse (`schulwege.json`) und Kennzahlen (`kennzahlen.json`)
 

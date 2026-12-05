@@ -1,0 +1,10 @@
+/* sehr schmale Fenster (kleine Handys, 400 % Zoom): nichts darf über den Rand ragen */
+@media (max-width: 400px) {
+  .panel-head { grid-template-columns: minmax(0, 1fr) auto; }
+  .panel-head > * { min-width: 0; }
+  .head-actions { flex-wrap: wrap; justify-content: flex-end; }
+  .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-inline: 0; padding-inline: 0; }
+  .tabs button { min-width: 0; padding-inline: 0; font-size: 13px; letter-spacing: 0; }
+  .wiz-head h2 { overflow-wrap: anywhere; }
+}
+

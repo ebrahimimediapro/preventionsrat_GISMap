@@ -1,0 +1,44 @@
+/* Layout: full-height map, docked side panel (desktop) / pull-up sheet (phone). Palette: cool indigo on blue-grey paper, category hues tuned for both themes. */
+:root {
+  --paper: #f7f3ea;
+  --panel: #fffdf9;
+  --ink: #17222e;
+  --ink-2: #475262;
+  --line: #d8cfbd;
+  --accent: #0b6a73;
+  --accent-ink: #ffffff;
+  --pin-bg: #17323f; --pin-ink: #ffffff;
+  --map-bg: #efeadc;
+  --map-road: #fffdf7;
+  --map-road-major: #f3d98b;
+  --map-road-edge: #cfc6b2;
+  --map-path: #b3aa95;
+  --map-building: #e1d9c6;
+  --map-green: #cfe0bd;
+  --map-forest: #b9d3a6;
+  --map-water: #a8cde0;
+  --map-rail: #8c8676;
+  --map-boundary: #0b6a73;
+  --map-unlit: #c2410c;
+  --font-display: "Merriweather", Georgia, "Times New Roman", serif;
+  --font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --c-jugend: #d9480f; --c-bildung: #1c64c8; --c-soziales: #8e3fb5; --c-sicherheit: #c81e3a;
+  --c-gesundheit: #0f8a7e; --c-spielplatz: #e0a100; --c-sport: #3f8f2a; --c-gruen: #5b7f3a;
+  --c-religion: #7a6650; --c-oepnv: #3d5a80; --c-nachtleben: #b8336a; --c-infra: #6b7280;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #10191c; --panel: #172328; --ink: #eef2ee; --ink-2: #b2c0c4; --line: #2c3d43;
+  --accent: #5fd0d6; --accent-ink: #06222a; --pin-bg: #e8f1f2; --pin-ink: #0e2a31;
+  --map-bg: #121c1f; --map-road: #33474d; --map-road-major: #6a5d3a; --map-road-edge: #1b2a2e; --map-path: #4a5d63;
+  --map-building: #233338; --map-green: #1b3427; --map-forest: #1a3a2c; --map-water: #1b3f54; --map-rail: #71828a;
+  --map-boundary: #5fd0d6; --map-unlit: #fb923c;
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --paper: #10191c; --panel: #172328; --ink: #eef2ee; --ink-2: #b2c0c4; --line: #2c3d43;
+  --accent: #5fd0d6; --accent-ink: #06222a; --pin-bg: #e8f1f2; --pin-ink: #0e2a31;
+  --map-bg: #121c1f; --map-road: #33474d; --map-road-major: #6a5d3a; --map-road-edge: #1b2a2e; --map-path: #4a5d63;
+  --map-building: #233338; --map-green: #1b3427; --map-forest: #1a3a2c; --map-water: #1b3f54; --map-rail: #71828a;
+  --map-boundary: #5fd0d6; --map-unlit: #fb923c;
+  color-scheme: dark;
+}

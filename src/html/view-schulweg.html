@@ -1,0 +1,28 @@
+    <div class="panel-body" id="viewSchulweg" hidden>
+      <p class="hero">Wo lohnt sich eine Begehung? Farbe = Prüfbedarf rund um jede Schule.</p>
+      <details class="more-info"><summary>So lesen Sie die Karte</summary><p>Um jede Schule liegt eine Kernzone (100 m, Bringen und Abholen) und ein Schulumfeld (300 m, Weg zu Fuß und mit dem Rad). Der <b>Prüfbedarf</b> ist ein Hinweis, keine amtliche Unfallanalyse, und beruht auf OpenStreetMap-Daten.</p></details>
+      <section class="report" id="percBox" hidden></section>
+      <section>
+        <div class="group-label">Ebenen</div>
+        <div class="cats" id="swLayers"></div>
+        <div class="legend" id="swLegend"></div>
+        <p class="note" id="swStand"></p>
+        <p class="note stigma">Hinweise für Begehungen, kein Ranking von Stadtteilen.</p>
+      </section>
+      <section>
+        <div class="group-label"><span>Schulen nach Prüfbedarf</span></div>
+        <ul class="issues" id="schoolList"></ul>
+      </section>
+      <section>
+        <div class="group-label"><span>Beleuchtungs-Schwerpunkte</span></div>
+        <p class="note" id="hotNote"></p>
+        <ul class="issues" id="hotList"></ul>
+      </section>
+      <section>
+        <div class="group-label"><span>Maßnahmen aus der Praxis</span></div>
+        <div id="measList" style="display:grid;gap:8px"></div>
+      </section>
+      <footer class="foot">
+        Grundlage: OpenStreetMap-Daten (Schulen, Haltestellen, Wege, Hauptstraßen, Querungen), Stand <span id="swAsof"></span>. Kennzahlen zu Unfällen und Bevölkerung im Tab „Zahlen“.
+      </footer>
+    </div>

@@ -1,0 +1,22 @@
+    <div class="panel-body" id="viewThemen" hidden>
+      <div class="callout" id="districtNote"></div>
+      <div class="summary-row" id="issueSummary"></div>
+      <p class="hero">Was verändert sich im Stadtteil? Hier sehen Sie Themen, geplante Schritte und bereits umgesetzte Maßnahmen – mit Quellen und Zuständigkeit, soweit bekannt.</p>
+      <details class="more-info"><summary>Wie Rückmeldungen weitergehen sollen</summary><p>Eine Meldung soll sichtbar machen, was in der Nachbarschaft auffällt. Nach der Prüfung durch den Präventionsrat werden Zuständigkeit, nächster Schritt und spätere Rückmeldung zum Ergebnis ergänzt. Derzeit ist das Formular eine Vorschau: Es wird nichts an eine Stelle übermittelt. Für Schäden, Müll und defekte Infrastruktur nutzen Sie bitte <a href="https://www.hannover-hinweis.de/" target="_blank" rel="noopener">hannover-hinweis.de</a>.</p><p><b>Vorgesehener Ablauf:</b> Eingegangen → wird geprüft → nächste Schritte werden abgestimmt → umgesetzt oder mit Begründung abgeschlossen. Eine abgeschlossene Meldung sollte erklären, was sich vor Ort geändert hat.</p></details>
+      <div class="row2"><button class="btn big" type="button" id="reportBtn">Anliegen oder Idee teilen</button><button class="btn ghost big" type="button" id="myReportsBtn">Meine Meldungen</button></div>
+      <section class="report" id="mineBox" hidden aria-live="polite"></section>
+      <section>
+        <div class="group-label">Status</div>
+        <div class="seg" id="statusFilter" role="group" aria-label="Nach Status filtern"></div>
+      </section>
+      <section>
+        <div class="group-label">Art</div>
+        <div class="seg" id="typeFilter" role="group" aria-label="Nach Art filtern"></div>
+      </section>
+      <ul class="issues" id="issueList"></ul>
+      <p class="note" id="liveNote"></p>
+      <p class="note" id="localNote"></p>
+      <footer class="foot">
+        Themen und Maßnahmen stammen aus den im Eintrag genannten Quellen (Tätigkeitsberichte, Sitzungsunterlagen des Stadtbezirksrats), Stand <span id="issuesAsof"></span>. Jeder Eintrag nennt seine Quelle. Idee für später: Meldungen von Anwohnenden erscheinen erst, nachdem der Präventionsrat sie geprüft hat (Ablauf mit dem Präventionsrat abzustimmen).
+      </footer>
+    </div>

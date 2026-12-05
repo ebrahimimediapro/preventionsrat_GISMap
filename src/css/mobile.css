@@ -1,0 +1,3 @@
+/* Handy: ein Spalte, nie breiter als das Fenster (die Desktop-Regel .app { 372px 1fr } steht weiter oben im Quelltext und würde sonst gewinnen) */
+@media (max-width: 760px) { .app { grid-template-columns: minmax(0, 1fr); } }
+
