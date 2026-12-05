@@ -97,15 +97,57 @@ function fitToMatches() {
   if (lastVis.length === 1) map.setView(b.getCenter(), Math.max(map.getZoom(), 17), { animate: false });
   else map.fitBounds(b, { padding: [40, 40], maxZoom: 17, animate: false });
 }
-// Wenig Zoom: Spielplätze, Haltestellen, Sport und Grün erst beim Heranzoomen zeigen und Punkte verkleinern, sonst deckt ein Punkthaufen die Karte zu
-const LOW_PRIO = new Set(["spielplatz", "oepnv", "sport", "gruen"]);
+// Zoomabhängige Gruppen: Orte, die auf dem Bildschirm näher als clPx(z) beieinander liegen, werden zu einem Kreis mit Zahl
+// zusammengefasst. Weit weg = wenige Kreise (Wo ist viel?), nah dran = einzelne Symbole (Was ist genau hier?).
+// Ein Kreis sieht bewusst anders aus als ein Ort: Zahl statt Symbol, farbiger Ring zeigt die Mischung der Arten.
+const CL_OFF = 16.5;   // ab Zoom 16,5 immer einzeln
+const clPx = z => z < 14.5 ? 60 : z < 15.5 ? 44 : 36;   // Fangradius in Bildschirmpixeln: nah dran nur noch, was sich wirklich überdeckt
 let lastVis = [];
+const clusterLayers = [];
+function clusterIcon(ms) {
+  const n = ms.length, cnt = {};
+  ms.forEach(m => { const k = m.feature.properties.category; cnt[k] = (cnt[k] || 0) + 1; });
+  const parts = CATS.filter(c => cnt[c[0]]);
+  let a = 0;
+  const ring = parts.map(c => { const from = a; a += cnt[c[0]] / n * 360; return `var(--c-${c[0]}) ${from.toFixed(1)}deg ${a.toFixed(1)}deg`; }).join(", ");
+  const s = n < 10 ? 40 : n < 30 ? 48 : 56;
+  return { icon: L.divIcon({ className: "ccl-wrap", html: `<span class="ccl" style="width:${s}px;height:${s}px;background:conic-gradient(${ring})"><b>${n}</b></span>`, iconSize: [s, s], iconAnchor: [s / 2, s / 2] }),
+    label: `${n} Orte: ` + parts.map(c => `${cnt[c[0]]} × ${c[1]}`).join(", ") };
+}
+function groupPoints(ms, z) {
+  if (z >= CL_OFF) return ms.map(m => [m]);
+  const R = clPx(z);
+  const pts = ms.map(m => ({ m, p: map.project(m.getLatLng(), z), used: false }));
+  const out = [];
+  for (const a of pts) {
+    if (a.used) continue;
+    a.used = true; const g = [a];
+    for (const b of pts) if (!b.used && Math.abs(b.p.x - a.p.x) < R && Math.abs(b.p.y - a.p.y) < R && a.p.distanceTo(b.p) < R) { b.used = true; g.push(b); }
+    out.push(g.map(x => x.m));
+  }
+  return out;
+}
 function drawPois() {
-  const far = map.getZoom() < 14.5, hidden = far ? lastVis.filter(m => LOW_PRIO.has(m.feature.properties.category)) : [];
+  const z = map.getZoom(), far = z < 14.5;
   const openM = lastVis.find(m => m.isPopupOpen && m.isPopupOpen());   // Popup überlebt das Neuzeichnen (z. B. nach Klick in der Liste)
-  poiGroup.clearLayers();
-  for (const m of lastVis) { if (far && LOW_PRIO.has(m.feature.properties.category)) continue; if (m._small !== far) { m.setIcon(pinIcon(m.feature.properties.category, far)); m._small = far; } poiGroup.addLayer(m); }
-  $("zoomNote").hidden = !hidden.length;
+  poiGroup.clearLayers(); clusterLayers.length = 0;
+  let grouped = 0;
+  for (const g of groupPoints(lastVis, z)) {
+    if (g.length === 1 || (openM && g.includes(openM))) {
+      for (const m of g) { if (m._small !== far) { m.setIcon(pinIcon(m.feature.properties.category, far)); m._small = far; } poiGroup.addLayer(m); }
+      continue;
+    }
+    grouped++;
+    const b = L.latLngBounds(g.map(m => m.getLatLng())), { icon, label } = clusterIcon(g);
+    const c = L.marker(b.getCenter(), { icon, pane: "pois", title: label + ". Antippen zum Heranzoomen.", riseOnHover: true });
+    c.bindTooltip(label, { direction: "top", offset: [0, -24], className: "ccl-tip" });
+    c.on("click", () => {
+      const zf = map.getBoundsZoom(b.pad(0.15));
+      map.setView(b.getCenter(), Math.min(19, Math.max(zf, Math.floor(z) + 2)), { animate: !matchMedia("(prefers-reduced-motion: reduce)").matches });
+    });
+    clusterLayers.push(c); poiGroup.addLayer(c);
+  }
+  $("zoomNote").hidden = !grouped;
   if (openM && poiGroup.hasLayer(openM)) openM.openPopup();
 }
 map.on("zoomend", drawPois);
