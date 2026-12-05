@@ -108,10 +108,8 @@ function clusterIcon(ms) {
   const n = ms.length, cnt = {};
   ms.forEach(m => { const k = m.feature.properties.category; cnt[k] = (cnt[k] || 0) + 1; });
   const parts = CATS.filter(c => cnt[c[0]]);
-  let a = 0;
-  const ring = parts.map(c => { const from = a; a += cnt[c[0]] / n * 360; return `var(--c-${c[0]}) ${from.toFixed(1)}deg ${a.toFixed(1)}deg`; }).join(", ");
   const s = n < 10 ? 40 : n < 30 ? 48 : 56;
-  return { icon: L.divIcon({ className: "ccl-wrap", html: `<span class="ccl" style="width:${s}px;height:${s}px;background:conic-gradient(${ring})"><b>${n}</b></span>`, iconSize: [s, s], iconAnchor: [s / 2, s / 2] }),
+  return { icon: L.divIcon({ className: "ccl-wrap", html: `<span class="ccl" style="width:${s}px;height:${s}px"><b>${n}</b></span>`, iconSize: [s, s], iconAnchor: [s / 2, s / 2] }),
     label: `${n} Orte: ` + parts.map(c => `${cnt[c[0]]} × ${c[1]}`).join(", ") };
 }
 function groupPoints(ms, z) {
