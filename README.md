@@ -23,7 +23,8 @@ Die Karte zeigt öffentlich zugängliche Orte, die für Prävention und Sicherhe
 | Öffentliche Infrastruktur | WCs, Post, Recycling |
 | Unbeleuchtete Wege | Fuß- und Radwege, die in OpenStreetMap als unbeleuchtet erfasst sind |
 
-Filter nach Stadtteil, Volltextsuche und eine Ortsliste sind eingebaut. Die Karte funktioniert ohne
+Filter nach Stadtteil, Volltextsuche und eine Ortsliste sind eingebaut. Aus der Ferne fasst die Karte nahe
+Orte zu Kreisen mit Zahl zusammen; ab Zoomstufe 16,5 erscheint jeder Ort einzeln. Die Karte funktioniert ohne
 externen Kachel-Server: die Grundkarte (Straßen, Gebäude, Grünflächen, Gewässer) wird aus
 OpenStreetMap-Daten selbst gezeichnet.
 
