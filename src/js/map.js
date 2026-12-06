@@ -82,13 +82,13 @@ const holes = bezirk.geometry.coordinates.map(p => p[0].map(([x, y]) => [y, x]))
 let mask, stLayer, bzLayer;
 function drawBounds() {
   [mask, stLayer, bzLayer].forEach(l => l && map.removeLayer(l));
-  mask = L.polygon([world, ...holes], { pane: "bounds", interactive: false, stroke: false, fillColor: css("--paper"), fillOpacity: 0.62 }).addTo(map);
+  mask = L.polygon([world, ...holes], { pane: "bounds", interactive: false, stroke: false, fillColor: css("--mask"), fillOpacity: +css("--mask-op") || 0.5 }).addTo(map);
   const ch = choroStats();
   stLayer = L.geoJSON(stadtteile, { pane: "bounds", interactive: false, style: f => {
     const v = ch && ch.val[f.properties.name];
     return { color: css("--map-boundary"), weight: state.district === f.properties.name ? 3 : 1.3, dashArray: "6 5",
-      fillColor: ch ? css("--map-unlit") : css("--map-boundary"),
-      fillOpacity: ch && v != null ? 0.12 + 0.5 * (ch.max > ch.min ? (v - ch.min) / (ch.max - ch.min) : 0.5) : (state.district === f.properties.name ? 0.06 : 0) };
+      fillColor: ch ? css("--map-choro") : css("--map-boundary"),
+      fillOpacity: ch && v != null ? 0.1 + 0.45 * (ch.max > ch.min ? (v - ch.min) / (ch.max - ch.min) : 0.5) : (state.district === f.properties.name ? 0.06 : 0) };
   } }).addTo(map);
   stLayer.eachLayer(l => l.bindTooltip(l.feature.properties.name + (ch && ch.val[l.feature.properties.name] != null ? `<br>${ch.fmt(ch.val[l.feature.properties.name])}` : ""), { permanent: true, direction: "center", className: "st-label", interactive: false }));
   bzLayer = L.geoJSON(bezirk, { pane: "bounds", interactive: false, style: { color: css("--map-boundary"), weight: 3, fill: false } }).addTo(map);

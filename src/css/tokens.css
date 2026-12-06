@@ -1,44 +1,59 @@
-/* Layout: full-height map, docked side panel (desktop) / pull-up sheet (phone). Palette: cool indigo on blue-grey paper, category hues tuned for both themes. */
+/* Farben und Schriften an einer Stelle. Look: ruhige, helle Karte (kühles Hellgrau, klares Wasserblau, sanftes Grün),
+   darauf weiße schwebende Bedienflächen mit runden Ecken und ein frisches Blau für Schaltflächen und Links.
+   Jede Ortsart hat ihre eigene satte Farbe; die Symbole auf der Karte tragen sie. Alle Text/Hintergrund-Paare: WCAG AA. */
 :root {
-  --paper: #f7f3ea;
-  --panel: #fffdf9;
-  --ink: #17222e;
-  --ink-2: #475262;
-  --line: #d8cfbd;
-  --accent: #0b6a73;
+  --paper: #f1f3f6;
+  --panel: #ffffff;
+  --ink: #1f2328;
+  --ink-2: #4d5560;
+  --line: #e3e6ea;
+  --accent: #145dd4;
   --accent-ink: #ffffff;
-  --pin-bg: #17323f; --pin-ink: #ffffff;
-  --map-bg: #efeadc;
-  --map-road: #fffdf7;
-  --map-road-major: #f3d98b;
-  --map-road-edge: #cfc6b2;
-  --map-path: #b3aa95;
-  --map-building: #e1d9c6;
-  --map-green: #cfe0bd;
-  --map-forest: #b9d3a6;
-  --map-water: #a8cde0;
-  --map-rail: #8c8676;
-  --map-boundary: #0b6a73;
-  --map-unlit: #c2410c;
-  --font-display: "Merriweather", Georgia, "Times New Roman", serif;
+  --accent-soft: #e7effd;
+  --shadow-sm: 0 1px 2px rgba(31, 35, 40, .14), 0 1px 4px rgba(31, 35, 40, .08);
+  --shadow-md: 0 1px 3px rgba(31, 35, 40, .16), 0 4px 14px rgba(31, 35, 40, .12);
+  --pin-bg: #145dd4; --pin-ink: #ffffff; --pin-ring: #ffffff;
+  --mask: #ffffff; --mask-op: .5;
+  --map-bg: #f3f4f6;
+  --map-road: #ffffff;
+  --map-road-major: #fde293;
+  --map-road-edge: #d9dce1;
+  --map-path: #aab0b9;
+  --map-building: #e4e6e9;
+  --map-green: #cdeccf;
+  --map-forest: #b4dfb7;
+  --map-water: #9fd2f5;
+  --map-rail: #a0a6ae;
+  --map-boundary: #145dd4;
+  --map-unlit: #e8590c;
+  --map-label: #4d5560;
+  --map-choro: #145dd4; --map-st-label: #3d434a;
+  --font-display: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --c-jugend: #d9480f; --c-bildung: #1c64c8; --c-soziales: #8e3fb5; --c-sicherheit: #c81e3a;
-  --c-gesundheit: #0f8a7e; --c-spielplatz: #e0a100; --c-sport: #3f8f2a; --c-gruen: #5b7f3a;
-  --c-religion: #7a6650; --c-oepnv: #3d5a80; --c-nachtleben: #b8336a; --c-infra: #6b7280;
+  --c-jugend: #ea580c; --c-bildung: #2563eb; --c-soziales: #9333ea; --c-sicherheit: #e11d48;
+  --c-gesundheit: #0d9488; --c-spielplatz: #d97706; --c-sport: #16a34a; --c-gruen: #4d7c0f;
+  --c-religion: #8b5e3c; --c-oepnv: #0284c7; --c-nachtleben: #db2777; --c-infra: #64748b;
 }
+/* Dunkel: einmal für „Automatisch“ (Gerät dunkel) und einmal für die Wahl „Dunkel“ – die Werte müssen gleich bleiben */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --paper: #10191c; --panel: #172328; --ink: #eef2ee; --ink-2: #b2c0c4; --line: #2c3d43;
-  --accent: #5fd0d6; --accent-ink: #06222a; --pin-bg: #e8f1f2; --pin-ink: #0e2a31;
-  --map-bg: #121c1f; --map-road: #33474d; --map-road-major: #6a5d3a; --map-road-edge: #1b2a2e; --map-path: #4a5d63;
-  --map-building: #233338; --map-green: #1b3427; --map-forest: #1a3a2c; --map-water: #1b3f54; --map-rail: #71828a;
-  --map-boundary: #5fd0d6; --map-unlit: #fb923c;
+  --paper: #17191c; --panel: #202327; --ink: #e8eaed; --ink-2: #b1b7bf; --line: #33373d;
+  --accent: #8ab4ff; --accent-ink: #0b1a33; --accent-soft: #1c2b45;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .5), 0 1px 4px rgba(0, 0, 0, .3);
+  --shadow-md: 0 1px 3px rgba(0, 0, 0, .5), 0 4px 14px rgba(0, 0, 0, .45);
+  --pin-ring: #202327; --mask: #0b0c0e; --mask-op: .55;
+  --map-bg: #1d2024; --map-road: #3a3f46; --map-road-major: #6b5d33; --map-road-edge: #15171a; --map-path: #4c525a;
+  --map-building: #2a2e33; --map-green: #1f3326; --map-forest: #1c3a29; --map-water: #1b3a55; --map-rail: #6b7280;
+  --map-boundary: #8ab4ff; --map-unlit: #ff8a3d; --map-label: #c6cbd2; --map-choro: #8ab4ff; --map-st-label: #e8eaed;
   color-scheme: dark;
 } }
 :root[data-theme="dark"] {
-  --paper: #10191c; --panel: #172328; --ink: #eef2ee; --ink-2: #b2c0c4; --line: #2c3d43;
-  --accent: #5fd0d6; --accent-ink: #06222a; --pin-bg: #e8f1f2; --pin-ink: #0e2a31;
-  --map-bg: #121c1f; --map-road: #33474d; --map-road-major: #6a5d3a; --map-road-edge: #1b2a2e; --map-path: #4a5d63;
-  --map-building: #233338; --map-green: #1b3427; --map-forest: #1a3a2c; --map-water: #1b3f54; --map-rail: #71828a;
-  --map-boundary: #5fd0d6; --map-unlit: #fb923c;
+  --paper: #17191c; --panel: #202327; --ink: #e8eaed; --ink-2: #b1b7bf; --line: #33373d;
+  --accent: #8ab4ff; --accent-ink: #0b1a33; --accent-soft: #1c2b45;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .5), 0 1px 4px rgba(0, 0, 0, .3);
+  --shadow-md: 0 1px 3px rgba(0, 0, 0, .5), 0 4px 14px rgba(0, 0, 0, .45);
+  --pin-ring: #202327; --mask: #0b0c0e; --mask-op: .55;
+  --map-bg: #1d2024; --map-road: #3a3f46; --map-road-major: #6b5d33; --map-road-edge: #15171a; --map-path: #4c525a;
+  --map-building: #2a2e33; --map-green: #1f3326; --map-forest: #1c3a29; --map-water: #1b3a55; --map-rail: #6b7280;
+  --map-boundary: #8ab4ff; --map-unlit: #ff8a3d; --map-label: #c6cbd2; --map-choro: #8ab4ff; --map-st-label: #e8eaed;
   color-scheme: dark;
 }

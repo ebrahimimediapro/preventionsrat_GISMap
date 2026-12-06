@@ -27,7 +27,7 @@ function inScope(m) {
 function placeRow(m) {
   const p = m.feature.properties;
   const sub = [p.name ? typeOf(p) : null, addr(p).split(",")[0], state.district === "alle" ? p.stadtteil : null].filter(Boolean).join(" · ");
-  return `<li><button type="button" data-i="${markers.indexOf(m)}"><span class="rico">${ico(p.category, 22)}</span><span class="t">${esc(titleOf(p))}${sub ? `<small>${esc(sub)}</small>` : ""}</span></button></li>`;
+  return `<li><button type="button" data-i="${markers.indexOf(m)}"><span class="rico" style="--cc:var(--c-${p.category})">${ico(p.category, 22)}</span><span class="t">${esc(titleOf(p))}${sub ? `<small>${esc(sub)}</small>` : ""}</span></button></li>`;
 }
 function setPick(open) {
   pickOpen = open; $("pickPanel").hidden = !open; $("pickBtn").setAttribute("aria-expanded", open);
@@ -37,7 +37,7 @@ function renderCats() {
   const scoped = markers.filter(inScope);
   const inDistrict = markers.filter(m => state.district === "alle" || m.feature.properties.stadtteil === state.district);
   const cnt = {}; inDistrict.forEach(m => cnt[m.feature.properties.category] = (cnt[m.feature.properties.category] || 0) + 1);
-  const tile = (k, name, n, on) => `<button type="button" class="tile" data-k="${k}" aria-pressed="${on}">${ico(k, 30)}<span class="tl">${name}</span><span class="tc">${n}</span><span class="tick" aria-hidden="true">✓</span></button>`;
+  const tile = (k, name, n, on) => `<button type="button" class="tile" data-k="${k}" style="--cc:var(--c-${k}, var(--map-unlit))" aria-pressed="${on}">${ico(k, 30)}<span class="tl">${name}</span><span class="tc">${n}</span><span class="tick" aria-hidden="true">✓</span></button>`;
   const active = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.k;
   $("pickGrid").innerHTML = FAMILIES.map(([title, keys]) => `<div class="pick-fam"><h4>${title}</h4><div class="pick-tiles">${keys.map(k => tile(k, LABEL[k], cnt[k] || 0, state.on.has(k))).join("")}</div></div>`).join("")
     + `<div class="pick-fam"><h4>Zusätzlich</h4><div class="pick-tiles">${tile("unlit", "Unbeleuchtete Wege", DATA.unlit.features.length, state.unlit)}</div></div>`;

@@ -36,7 +36,7 @@ function popup(p) {
   if (p.wheelchair) rows.push(["Rollstuhl", { yes: "zugänglich", limited: "eingeschränkt", no: "nicht zugänglich" }[p.wheelchair] || p.wheelchair]);
   const dl = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
   const web = w ? `<a href="${esc(/^https?:/.test(w) ? w : "https://" + w)}" target="_blank" rel="noopener">Website</a> · ` : "";
-  return `<div class="pop" style="--cc:var(--accent)"><div class="pop-cat">${ico(p.category, 18)} ${esc(LABEL[p.category])}${p.stadtteil ? " · " + esc(p.stadtteil) : ""}</div><div class="pop-name">${esc(titleOf(p))}</div><dl>${dl}</dl><div class="src">${web}<a href="https://www.openstreetmap.org/${p.osm}" target="_blank" rel="noopener">In OpenStreetMap ansehen</a></div></div>`;
+  return `<div class="pop" style="--cc:var(--c-${p.category})"><div class="pop-cat">${ico(p.category, 18)} ${esc(LABEL[p.category])}${p.stadtteil ? " · " + esc(p.stadtteil) : ""}</div><div class="pop-name">${esc(titleOf(p))}</div><dl>${dl}</dl><div class="src">${web}<a href="https://www.openstreetmap.org/${p.osm}" target="_blank" rel="noopener">In OpenStreetMap ansehen</a></div></div>`;
 }
 
 const ICONS = {
@@ -55,7 +55,7 @@ const ICONS = {
   unlit: '<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',
 };
 const ico = (k, s = 24) => `<svg class="ic" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k] || ""}</svg>`;
-const pinIcon = (k, small) => L.divIcon({ className: "pin-wrap", html: `<span class="cpin${small ? " sm" : ""}">${ico(k, small ? 14 : 19)}</span>`, iconSize: small ? [24, 24] : [34, 34], iconAnchor: small ? [12, 12] : [17, 17] });
+const pinIcon = (k, small) => L.divIcon({ className: "pin-wrap", html: `<span class="cpin${small ? " sm" : ""}" style="--cc:var(--c-${k})">${ico(k, small ? 14 : 19)}</span>`, iconSize: small ? [24, 24] : [34, 34], iconAnchor: small ? [12, 12] : [17, 17] });
 // Ring um den gewählten Ort: sonst geht der kleine Punkt im Gebäude- und Straßengewirr unter
 let selRing = null;
 function ringAt(m) { ringOff(); selRing = L.circleMarker(m.getLatLng(), { pane: "pois", interactive: false, radius: 24, weight: 3, color: css("--accent"), fill: false, opacity: 0.95 }).addTo(map); }
@@ -64,11 +64,11 @@ const markers = DATA.pois.features.map(f => {
   const p = f.properties, [lon, lat] = f.geometry.coordinates;
   const m = L.marker([lat, lon], { icon: pinIcon(p.category, false), pane: "pois" }); m._small = false;
   m.feature = f; m.bindPopup(() => popup(p), { maxWidth: 300 });
-  m.on("popupopen", () => ringAt(m)); m.on("popupclose", () => ringOff());
+  m.on("popupopen", () => { ringAt(m); m._icon && m._icon.classList.add("sel"); }); m.on("popupclose", () => { ringOff(); m._icon && m._icon.classList.remove("sel"); });
   p._search = [p.name, typeOf(p), p.operator, p["addr:street"], LABEL[p.category]].filter(Boolean).join(" ").toLowerCase();
   return m;
 });
-function styleMarkers() {}   // Farben der Symbole kommen aus CSS (--pin-bg, --pin-ink)
+function styleMarkers() {}   // Farben der Symbole kommen aus CSS (--c-<Art> je Ortsart, --pin-ink, --pin-ring)
 const poiGroup = L.layerGroup().addTo(map);
 
 function visible() {
